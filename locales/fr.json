@@ -13,6 +13,7 @@
   "nav": {
     "exploreRoutes": "Itinéraires",
     "destinations": "Destinations",
+    "events": "Événements",
     "submitRoute": "Soumettre un Itinéraire",
     "community": "Communauté",
     "signIn": "Se Connecter",
@@ -1735,5 +1736,73 @@
       "pendingBadge": "En validation après l'envoi",
       "stopsLabel": "Arrêts"
     }
+  },
+  "events": {
+    "title": "Événements",
+    "subtitle": "Concentrations, moto-tourisme et autres rencontres moto, avec des itinéraires pour y aller",
+    "metaTitle": "Événements et concentrations moto",
+    "metaDescription": "Agenda des concentrations moto, événements de moto-tourisme et compétitions au nord du Portugal et en Galice, avec des itinéraires près de chaque événement.",
+    "searchPlaceholder": "Rechercher un événement, une ville ou un club...",
+    "results": "{count, plural, =0 {Aucun événement} one {# événement} other {# événements}}",
+    "showResults": "{count, plural, =0 {Aucun événement} one {Voir # événement} other {Voir # événements}}",
+    "noResults": "Aucun événement trouvé.",
+    "noResultsHint": "Essayez de retirer un filtre ou de chercher autre chose.",
+    "sheetHint": "Les chiffres indiquent combien d'événements restent pour chaque option.",
+    "close": "Fermer",
+    "disclaimer": "MotoTrip n'organise pas ces événements. Vérifiez toujours la date auprès de l'organisateur avant de partir.",
+    "noDate": "Date à annoncer",
+    "types": {
+      "rally": "Concentration",
+      "touring": "Moto-tourisme",
+      "offroad": "Tout-terrain",
+      "competition": "Compétition",
+      "show": "Spectacle",
+      "anniversary": "Anniversaire",
+      "meetup": "Rencontre"
+    },
+    "dateStatus": {
+      "confirmed": "Date confirmée",
+      "announced": "Date à confirmer",
+      "tba": "Date à annoncer"
+    },
+    "groups": {
+      "type": "Type d'événement",
+      "month": "Mois",
+      "country": "Pays",
+      "region": "Région",
+      "area": "District ou province",
+      "date": "État de la date"
+    },
+    "sort": {
+      "label": "Trier",
+      "soonest": "Les plus proches",
+      "latest": "Les plus lointains",
+      "name": "Nom (A–Z)"
+    },
+    "facts": {
+      "date": "Date",
+      "place": "Lieu",
+      "type": "Type",
+      "organizer": "Organisation"
+    },
+    "notice": {
+      "announced": "Cette date a été publiée dans un agenda, mais nous ne l'avons pas encore confirmée auprès de l'organisateur. Vérifiez avant de partir.",
+      "tba": "Le jour de cet événement n'a pas encore été annoncé.",
+      "ended": "Cet événement est terminé."
+    },
+    "officialSite": "Site officiel",
+    "directions": "Itinéraire",
+    "about": "À propos de l'événement",
+    "source": "Source :",
+    "notOrganizer": "MotoTrip n'est pas l'organisateur de cet événement.",
+    "report": "Corriger ou supprimer",
+    "approximate": "Emplacement approximatif : centre de la localité.",
+    "routesTitle": "Des routes pour profiter du voyage",
+    "noRoutes": "Nous n'avons pas encore d'itinéraires près de cet événement.",
+    "regionRoutes": "Itinéraires : {name}",
+    "allRoutes": "Voir tous les itinéraires",
+    "otherEvents": "Autres événements",
+    "allEvents": "Voir tous les événements",
+    "fallbackDescription": "{title}, à {place}. Date : {date}. Consultez la carte et les itinéraires moto de la région."
   }
 }

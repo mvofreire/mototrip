@@ -4,11 +4,12 @@ import { locales } from '@/i18n'
 import { supabase } from '@/lib/supabase/client'
 import { loadRegions } from '@/lib/regions.server'
 import { routePath } from '@/lib/route-url'
+import { eventPath } from '@/lib/events/event'
 import { languageAlternates } from '@/lib/seo'
 
 const BASE_URL = getSiteUrl()
 
-const STATIC_PAGES = ['', '/explore', '/regions', '/riders', '/about', '/contact', '/guidelines', '/blog', '/terms', '/privacy']
+const STATIC_PAGES = ['', '/explore', '/regions', '/events', '/riders', '/about', '/contact', '/guidelines', '/blog', '/terms', '/privacy']
 
 // Rebuild hourly so new routes show up
 export const revalidate = 3600
@@ -18,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [...STATIC_PAGES, ...regionPages].flatMap((path) =>
     locales.map((locale) => ({
       url: `${BASE_URL}/${locale}${path}`,
-      changeFrequency: path === '' || path === '/explore' ? 'daily' : path.startsWith('/regions') ? 'weekly' : 'monthly',
+      changeFrequency: path === '' || path === '/explore' || path === '/events' ? 'daily' : path.startsWith('/regions') ? 'weekly' : 'monthly',
       priority: path === '' ? 1 : path === '/explore' ? 0.9 : path.startsWith('/regions') ? 0.8 : 0.5,
       alternates: {
         languages: languageAlternates((l) => `${BASE_URL}/${l}${path}`),
@@ -44,6 +45,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
   )
 
+  const { data: eventRows } = await supabase.from('events').select('slug, updated_at').eq('status', 'published')
+  const events: MetadataRoute.Sitemap = ((eventRows ?? []) as { slug: string; updated_at: string }[]).flatMap((event) =>
+    locales.map((locale) => ({
+      url: `${BASE_URL}${eventPath(locale, event)}`,
+      lastModified: new Date(event.updated_at),
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+      alternates: { languages: languageAlternates((l) => `${BASE_URL}${eventPath(l, event)}`) },
+    })),
+  )
+
   const { data: postRows } = await supabase
     .from('blog_posts')
     .select('slug, updated_at, translations:blog_post_translations(locale)')
@@ -66,5 +78,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   })
 
-  return [...pages, ...routes, ...posts]
+  return [...pages, ...routes, ...events, ...posts]
 }

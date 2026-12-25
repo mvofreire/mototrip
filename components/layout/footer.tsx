@@ -13,6 +13,7 @@ export function Footer() {
   const locale = useLocale()
   const t = useTranslations('footer')
   const tRegions = useTranslations('regions')
+  const tNav = useTranslations('nav')
 
   return (
     <footer className="border-t bg-muted/30">
@@ -110,6 +111,11 @@ export function Footer() {
               <li>
                 <Link href={`/${locale}/explore?sort=community`} className="text-muted-foreground hover:text-foreground transition-colors">
                   {t('popularRoutes')}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/events`} className="text-muted-foreground hover:text-foreground transition-colors">
+                  {tNav('events')}
                 </Link>
               </li>
               <li>
