@@ -1,15 +1,26 @@
 'use client'
 
+import { memo } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { CalendarDays, MapPin, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { EventCover, EVENT_COLOR } from '@/components/features/events/event-cover'
+import { EventCover } from '@/components/features/events/event-cover'
+import { EVENT_COLOR } from '@/lib/events/colors'
 import { eventPath, placeLabel, type EventCardData } from '@/lib/events/event'
 import { cn } from '@/lib/utils'
 
-export function EventCard({ event, locale, variant = 'grid' }: { event: EventCardData; locale: string; variant?: 'grid' | 'list' }) {
+/** Memoized: the listing re-renders on every filter tap, its cards rarely change */
+export const EventCard = memo(function EventCard({
+  event,
+  locale,
+  variant = 'grid',
+}: {
+  event: EventCardData
+  locale: string
+  variant?: 'grid' | 'list'
+}) {
   const t = useTranslations('events')
   const list = variant === 'list'
 
@@ -52,4 +63,4 @@ export function EventCard({ event, locale, variant = 'grid' }: { event: EventCar
       </Card>
     </Link>
   )
-}
+})

@@ -8,6 +8,7 @@ import { RouteCard } from '@/components/features/routes/route-card'
 import { EventCard } from '@/components/features/events/event-card'
 import { EventCover } from '@/components/features/events/event-cover'
 import { EventLocationMap } from '@/components/features/events/event-location-map'
+import { locales } from '@/i18n'
 import { EventsService } from '@/lib/services/events.service'
 import { eventPath, eventPosition, hasEnded, localizeEvent, placeLabel, toEventCard } from '@/lib/events/event'
 import { regionForRoute, textFor } from '@/lib/regions'
@@ -17,9 +18,11 @@ import { getSiteUrl } from '@/lib/site-url'
 
 export const revalidate = 600
 
-// Rendered on the first visit and then served from the cache
-export function generateStaticParams() {
-  return []
+// Built ahead of time so the first visit is fast too; events added later are
+// rendered on their first visit
+export async function generateStaticParams() {
+  const events = await EventsService.getUpcomingCards('pt').catch(() => [])
+  return locales.flatMap((locale) => events.map(({ slug }) => ({ locale, slug })))
 }
 
 type Props = { params: { locale: string; slug: string } }
@@ -32,7 +35,10 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
   const description =
     event.description ??
     t('fallbackDescription', { title: event.title, place: placeLabel(event), date: event.dateLabel ?? t('noDate') })
-  const title = `${event.title} · ${event.location}${event.year ? ` ${event.year}` : ''}`
+  // Town and year, unless the title already names the town
+  const where = event.title.includes(event.location) ? '' : event.location
+  const extra = [where, event.year].filter(Boolean).join(' ')
+  const title = extra ? `${event.title} · ${extra}` : event.title
   return {
     title,
     description,
@@ -44,8 +50,9 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
       title,
       description,
       url: eventPath(locale, event),
-      images: [event.image_url ?? '/og-image.png'],
+      // image: opengraph-image.tsx next to this page
     },
+    twitter: { card: 'summary_large_image', title, description },
   }
 }
 
@@ -230,7 +237,7 @@ export default async function EventPage({ params: { locale, slug } }: Props) {
           <div className="flex flex-wrap items-end justify-between gap-2">
             <h2 id="event-routes" className="font-display text-3xl font-extrabold uppercase">{t('routesTitle')}</h2>
             {region && routes.length > 0 && (
-              <Link href={`/${locale}/regions/${region.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              <Link href={`/${locale}/regions/${region.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline dark:text-brand-400">
                 {t('regionRoutes', { name: textFor(region.name, locale) })} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             )}
@@ -257,7 +264,7 @@ export default async function EventPage({ params: { locale, slug } }: Props) {
           <section className="space-y-5 border-t pt-10" aria-labelledby="other-events">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h2 id="other-events" className="font-display text-3xl font-extrabold uppercase">{t('otherEvents')}</h2>
-              <Link href={`/${locale}/events`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              <Link href={`/${locale}/events`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline dark:text-brand-400">
                 {t('allEvents')} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>

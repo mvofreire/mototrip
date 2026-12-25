@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 import { X } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Map } from '@/components/features/maps/map'
-import { EVENT_COLOR } from '@/components/features/events/event-cover'
+import { EVENT_COLOR } from '@/lib/events/colors'
 import { eventPath, placeLabel, type EventCardData } from '@/lib/events/event'
 
 /** One pin per event, at the centre of its town */

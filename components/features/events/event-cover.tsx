@@ -1,17 +1,8 @@
 import Image from 'next/image'
 import { CalendarClock } from 'lucide-react'
-import type { EventCardData, EventType } from '@/lib/events/event'
+import type { EventCardData } from '@/lib/events/event'
+import { EVENT_COLOR } from '@/lib/events/colors'
 import { cn } from '@/lib/utils'
-
-export const EVENT_COLOR: Record<EventType, string> = {
-  rally: '#F5293D',
-  touring: '#3B82F6',
-  offroad: '#D97706',
-  competition: '#8B5CF6',
-  show: '#EC4899',
-  anniversary: '#14B8A6',
-  meetup: '#84CC16',
-}
 
 /**
  * Event banner. Clubs' posters are only used with permission (image_url), so

@@ -1,7 +1,6 @@
 'use client'
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,7 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { FilterChip } from '@/components/features/routes/route-filters'
 import { EventCard } from '@/components/features/events/event-card'
 import { EventsMap } from '@/components/features/events/events-map'
-import { EVENT_COLOR } from '@/components/features/events/event-cover'
+import { EVENT_COLOR } from '@/lib/events/colors'
 import { COUNTRIES, countryName } from '@/lib/countries'
 import { getRegions, textFor } from '@/lib/regions'
 import { EVENT_TYPES, type EventCardData } from '@/lib/events/event'
@@ -20,6 +19,13 @@ import {
   isEventSort, sortEvents, toggleEventValue, type EventFilterGroup, type EventFilters, type EventSort,
 } from '@/lib/events/filtering'
 import { cn } from '@/lib/utils'
+
+// React warns about useLayoutEffect while rendering on the server
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+/** On <html> while the results of a filtered link wait for its filters (app/globals.css) */
+const PENDING = 'data-events-pending'
+const HOLD_RESULTS = `if(location.search)document.documentElement.setAttribute('${PENDING}','')`
 
 type ViewMode = 'grid' | 'list' | 'map'
 interface Option { value: string; label: string; prefix?: React.ReactNode }
@@ -88,18 +94,32 @@ export function EventsView({ locale, events }: { locale: string; events: EventCa
   const t = useTranslations('events')
   const tf = useTranslations('filters')
   const tView = useTranslations('explore.view')
-  const searchParams = useSearchParams()
   const sections = useSections(events, locale)
 
-  const [filters, setFilters] = useState<EventFilters>(() => eventFiltersFromParams(searchParams))
-  const [sort, setSort] = useState<EventSort>(() => {
-    const v = searchParams.get('sort')
-    return isEventSort(v) ? v : 'soonest'
-  })
+  const [filters, setFilters] = useState<EventFilters>({})
+  const [sort, setSort] = useState<EventSort>('soonest')
+  const firstSync = useRef(true)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
 
+  // The filters in the URL are applied after hydration. Reading them with
+  // useSearchParams would leave this whole view out of the server's HTML and
+  // swap the page's layout once the script runs. HOLD_RESULTS keeps the
+  // unfiltered cards of a filtered link hidden meanwhile, so nothing jumps.
+  useBrowserLayoutEffect(() => {
+    if (!window.location.search) return
+    const params = new URLSearchParams(window.location.search)
+    const v = params.get('sort')
+    setFilters(eventFiltersFromParams(params))
+    if (isEventSort(v)) setSort(v)
+  }, [])
+
   useEffect(() => {
+    // On load the URL is the source, not the (still empty) state
+    if (firstSync.current) {
+      firstSync.current = false
+      return
+    }
     const qs = eventFiltersToParams(filters, sort).toString()
     const url = `${window.location.pathname}${qs ? `?${qs}` : ''}`
     if (url !== `${window.location.pathname}${window.location.search}`) {
@@ -109,6 +129,12 @@ export function EventsView({ locale, events }: { locale: string; events: EventCa
 
   const deferred = useDeferredValue(filters)
   const results = useMemo(() => sortEvents(filterEvents(events, deferred), sort), [events, deferred, sort])
+  const firstResults = useRef(true)
+  useEffect(() => {
+    if (firstResults.current) firstResults.current = false
+    else if (deferred === filters) document.documentElement.removeAttribute(PENDING)
+  }, [deferred, filters])
+
   const active = activeEventFilters(filters)
   const clearAll = () => setFilters({})
   const toggle = (group: EventFilterGroup, value: string) => setFilters((f) => toggleEventValue(f, group, value))
@@ -151,6 +177,7 @@ export function EventsView({ locale, events }: { locale: string; events: EventCa
 
   return (
     <div className="container py-6 md:py-8">
+      <script dangerouslySetInnerHTML={{ __html: HOLD_RESULTS }} />
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t('title')}</h1>
         <p className="text-muted-foreground md:text-lg">{t('subtitle')}</p>
@@ -233,9 +260,12 @@ export function EventsView({ locale, events }: { locale: string; events: EventCa
         </aside>
 
         {/* Results */}
-        <div className="min-w-0 space-y-4">
+        <div className="events-results min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-medium" aria-live="polite">{t('results', { count: results.length })}</p>
+            <div>
+              <h2 className="sr-only">{t('title')}</h2>
+              <p className="text-sm font-medium" aria-live="polite">{t('results', { count: results.length })}</p>
+            </div>
             <div className="flex items-center gap-2">
               <Select value={sort} onValueChange={(v) => isEventSort(v) && setSort(v)}>
                 <SelectTrigger className="h-10 w-[170px] sm:w-[200px]" aria-label={t('sort.label')}>
@@ -289,7 +319,7 @@ export function EventsView({ locale, events }: { locale: string; events: EventCa
               <button
                 type="button"
                 onClick={clearAll}
-                className="min-h-8 px-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                className="min-h-8 px-1 text-xs font-medium text-primary underline-offset-4 dark:text-brand-400 hover:underline"
               >
                 {tf('clearAll')}
               </button>
