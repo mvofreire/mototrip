@@ -58,11 +58,11 @@ export function coverOf(post: Pick<BlogPost, 'cover_image_url' | 'cover'>): stri
   return post.cover_image_url || post.cover?.thumbnail_url || null
 }
 
-/** Published posts, newest first (title and description only, no body) */
+/** Published posts, newest first (title, description and keywords, no body) */
 export async function getPublishedPosts(): Promise<BlogPost[]> {
   const { data, error } = await supabase
     .from('blog_posts')
-    .select(`${POST_FIELDS}, translations:blog_post_translations(locale, title, description)`)
+    .select(`${POST_FIELDS}, translations:blog_post_translations(locale, title, description, keywords)`)
     .eq('status', 'published')
     .order('published_at', { ascending: false })
   if (error) throw error
