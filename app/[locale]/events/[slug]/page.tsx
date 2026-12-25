@@ -13,7 +13,7 @@ import { EventsService } from '@/lib/services/events.service'
 import { eventPath, eventPosition, hasEnded, localizeEvent, placeLabel, toEventCard } from '@/lib/events/event'
 import { regionForRoute, textFor } from '@/lib/regions'
 import { loadRegions } from '@/lib/regions.server'
-import { buildAlternates, OG_LOCALE } from '@/lib/seo'
+import { buildAlternates, metaDescription, OG_LOCALE } from '@/lib/seo'
 import { getSiteUrl } from '@/lib/site-url'
 
 export const revalidate = 600
@@ -32,9 +32,10 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
   if (!row) return { robots: { index: false } }
   const t = await getTranslations({ locale, namespace: 'events' })
   const event = toEventCard(row, locale)
-  const description =
+  const description = metaDescription(
     event.description ??
-    t('fallbackDescription', { title: event.title, place: placeLabel(event), date: event.dateLabel ?? t('noDate') })
+      t('fallbackDescription', { title: event.title, place: placeLabel(event), date: event.dateLabel ?? t('noDate') }),
+  )
   // Town and year, unless the title already names the town
   const where = event.title.includes(event.location) ? '' : event.location
   const extra = [where, event.year].filter(Boolean).join(' ')

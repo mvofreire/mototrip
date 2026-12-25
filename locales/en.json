@@ -1803,6 +1803,7 @@
     "allRoutes": "See all routes",
     "otherEvents": "Other events",
     "allEvents": "See all events",
-    "fallbackDescription": "{title}, in {place}. Date: {date}. See the map and motorcycle routes in the area."
+    "fallbackDescription": "{title}, in {place}. Date: {date}. See the map and motorcycle routes in the area.",
+    "nearRoute": "Events near this route"
   }
 }

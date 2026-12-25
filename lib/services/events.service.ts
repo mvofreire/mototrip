@@ -18,6 +18,25 @@ export class EventsService {
     return ((data ?? []) as unknown as EventRow[]).filter((e) => !hasEnded(e)).map((e) => toEventCard(e, locale))
   }
 
+  /** Upcoming events near a route (event_routes), soonest first */
+  static async getForRoute(routeId: string, locale: string, limit = 3): Promise<EventCardData[]> {
+    const { data: links, error } = await supabase.from('event_routes').select('event_id').eq('route_id', routeId)
+    if (error) throw error
+    const ids = ((links ?? []) as { event_id: string }[]).map((l) => l.event_id)
+    if (!ids.length) return []
+    const { data, error: eventsError } = await supabase
+      .from('events')
+      .select(EVENT_FIELDS)
+      .eq('status', 'published')
+      .in('id', ids)
+      .order('starts_on', { ascending: true, nullsFirst: false })
+    if (eventsError) throw eventsError
+    return ((data ?? []) as unknown as EventRow[])
+      .filter((e) => !hasEnded(e))
+      .slice(0, limit)
+      .map((e) => toEventCard(e, locale))
+  }
+
   static async getBySlug(slug: string): Promise<EventRow | null> {
     const { data, error } = await supabase
       .from('events')

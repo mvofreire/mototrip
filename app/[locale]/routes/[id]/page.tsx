@@ -6,12 +6,14 @@ import { localizeRoute } from '@/lib/localize'
 import { RouteDetail } from '@/components/features/routes/route-detail'
 import { RelatedRoutes, RouteInPosts } from '@/components/features/routes/route-related'
 import { getPostsForRoute, getRelatedRoutes } from '@/lib/routes/related'
+import { RouteEvents } from '@/components/features/events/route-events'
+import { EventsService } from '@/lib/services/events.service'
 import { regionForRoute } from '@/lib/regions'
 import { loadRegions } from '@/lib/regions.server'
 import { getSiteUrl } from '@/lib/site-url'
 import { PrivateRouteDetail } from '@/components/features/routes/private-route-detail'
 import { Metadata } from 'next'
-import { OG_LOCALE, languageAlternates } from '@/lib/seo'
+import { OG_LOCALE, languageAlternates, metaDescription } from '@/lib/seo'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 // Served from the edge cache and rebuilt in the background every 5 minutes
@@ -21,14 +23,6 @@ export const revalidate = 300
 // then served from the cache (an empty list is what turns that on)
 export function generateStaticParams() {
   return []
-}
-
-/** Search snippets show ~155 characters: cut at a word, never mid-word */
-function metaDescription(text: string, max = 155) {
-  const clean = text.replace(/\s+/g, ' ').trim()
-  if (clean.length <= max) return clean
-  const cut = clean.slice(0, max - 1)
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '')}…`
 }
 
 interface RoutePageProps {
@@ -100,9 +94,10 @@ export default async function RoutePage({ params }: RoutePageProps) {
   }
 
   await loadRegions()
-  const [related, posts] = await Promise.all([
+  const [related, posts, events] = await Promise.all([
     getRelatedRoutes(route).catch(() => []),
     getPostsForRoute(route, params.locale).catch(() => []),
+    EventsService.getForRoute(route.id, params.locale).catch(() => []),
   ])
   const region = regionForRoute(route)
   const routeSlug = route.slug ?? route.id
@@ -137,12 +132,15 @@ export default async function RoutePage({ params }: RoutePageProps) {
         locale={params.locale}
         guides={<RouteInPosts posts={posts} locale={params.locale} routeSlug={routeSlug} />}
         footer={
-          <RelatedRoutes
-            routes={related}
-            locale={params.locale}
-            routeSlug={routeSlug}
-            exploreHref={region ? `/${params.locale}/regions/${region.slug}` : `/${params.locale}/explore`}
-          />
+          <>
+            <RouteEvents events={events} locale={params.locale} />
+            <RelatedRoutes
+              routes={related}
+              locale={params.locale}
+              routeSlug={routeSlug}
+              exploreHref={region ? `/${params.locale}/regions/${region.slug}` : `/${params.locale}/explore`}
+            />
+          </>
         }
       />
     </>

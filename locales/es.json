@@ -1803,6 +1803,7 @@
     "allRoutes": "Ver todas las rutas",
     "otherEvents": "Otros eventos",
     "allEvents": "Ver todos los eventos",
-    "fallbackDescription": "{title}, en {place}. Fecha: {date}. Consulta el mapa y las rutas en moto de la zona."
+    "fallbackDescription": "{title}, en {place}. Fecha: {date}. Consulta el mapa y las rutas en moto de la zona.",
+    "nearRoute": "Eventos cerca de esta ruta"
   }
 }
