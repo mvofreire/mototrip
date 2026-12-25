@@ -43,3 +43,11 @@ export function buildAlternates(locale: string, path: string): Metadata['alterna
 
 /** For pages that should never show up in search results */
 export const NO_INDEX: Metadata['robots'] = { index: false, follow: true }
+
+/** Search snippets show ~155 characters: cut at a word, never mid-word */
+export function metaDescription(text: string, max = 155) {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max - 1)
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '')}…`
+}

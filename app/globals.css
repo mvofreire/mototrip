@@ -353,3 +353,8 @@ html:not(.dark) .route-thumb-pending {
     animation: none;
   }
 }
+
+/* Filtered /events links: results stay hidden until the filters are applied */
+html[data-events-pending] .events-results {
+  visibility: hidden;
+}

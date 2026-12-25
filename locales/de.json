@@ -13,6 +13,7 @@
   "nav": {
     "exploreRoutes": "Routen Erkunden",
     "destinations": "Reiseziele",
+    "events": "Events",
     "submitRoute": "Route Einreichen",
     "community": "Gemeinschaft",
     "signIn": "Anmelden",
@@ -1735,5 +1736,74 @@
       "pendingBadge": "Nach dem Senden in Prüfung",
       "stopsLabel": "Stopps"
     }
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Motorradtreffen, Touren-Events und mehr, mit Routen für die Anreise",
+    "metaTitle": "Motorrad-Events und Motorradtreffen",
+    "metaDescription": "Kalender mit Motorradtreffen, Touren-Events und Wettbewerben in Nordportugal und Galicien, mit Motorradrouten in der Nähe.",
+    "searchPlaceholder": "Event, Ort oder Club suchen...",
+    "results": "{count, plural, =0 {Keine Events} one {# Event} other {# Events}}",
+    "showResults": "{count, plural, =0 {Keine Events} one {# Event anzeigen} other {# Events anzeigen}}",
+    "noResults": "Keine Events gefunden.",
+    "noResultsHint": "Entferne einen Filter oder suche nach etwas anderem.",
+    "sheetHint": "Die Zahlen zeigen, wie viele Events pro Option übrig bleiben.",
+    "close": "Schließen",
+    "disclaimer": "MotoTrip veranstaltet diese Events nicht. Prüfe das Datum vor der Reise immer beim Veranstalter.",
+    "noDate": "Datum folgt",
+    "types": {
+      "rally": "Motorradtreffen",
+      "touring": "Touring",
+      "offroad": "Offroad",
+      "competition": "Wettbewerb",
+      "show": "Show",
+      "anniversary": "Jubiläum",
+      "meetup": "Biker-Treff"
+    },
+    "dateStatus": {
+      "confirmed": "Datum bestätigt",
+      "announced": "Datum unbestätigt",
+      "tba": "Datum folgt"
+    },
+    "groups": {
+      "type": "Art des Events",
+      "month": "Monat",
+      "country": "Land",
+      "region": "Region",
+      "area": "Distrikt oder Provinz",
+      "date": "Status des Datums"
+    },
+    "sort": {
+      "label": "Sortieren",
+      "soonest": "Nächste zuerst",
+      "latest": "Späteste zuerst",
+      "name": "Name (A–Z)"
+    },
+    "facts": {
+      "date": "Datum",
+      "place": "Ort",
+      "type": "Art",
+      "organizer": "Veranstalter"
+    },
+    "notice": {
+      "announced": "Dieses Datum stammt aus einem Eventkalender, wir haben es noch nicht mit dem Veranstalter bestätigt. Prüfe es vor der Reise.",
+      "tba": "Der Tag dieses Events wurde noch nicht bekannt gegeben.",
+      "ended": "Dieses Event ist vorbei."
+    },
+    "officialSite": "Offizielle Website",
+    "directions": "Anfahrt",
+    "about": "Über das Event",
+    "source": "Quelle:",
+    "notOrganizer": "MotoTrip ist nicht der Veranstalter dieses Events.",
+    "report": "Korrigieren oder entfernen",
+    "approximate": "Ungefährer Standort: Ortsmitte.",
+    "routesTitle": "Routen rund um die Reise",
+    "noRoutes": "In der Nähe dieses Events haben wir noch keine Routen.",
+    "regionRoutes": "Routen: {name}",
+    "allRoutes": "Alle Routen ansehen",
+    "otherEvents": "Weitere Events",
+    "allEvents": "Alle Events ansehen",
+    "fallbackDescription": "{title} in {place}. Datum: {date}. Mit Karte und Motorradrouten in der Umgebung.",
+    "nearRoute": "Events in der Nähe dieser Route"
   }
 }

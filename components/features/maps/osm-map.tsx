@@ -73,7 +73,8 @@ export function pinIcon({ html = "", color, size = 28, variant = "pin" }: OsmMar
     iconSize: [w, h],
     iconAnchor: [w / 2, h],
     tooltipAnchor: [0, -h],
-    html: `<div style="position:relative;width:${w}px;height:${h}px;${SHADOW}"><svg width="${w}" height="${h}" viewBox="0 0 32 42" style="position:absolute;inset:0;overflow:visible"><defs>${BRAND_GRADIENT}</defs><path d="M16 1.5C8 1.5 1.5 7.9 1.5 15.8c0 10.4 12.6 22.4 13.4 23.2a1.6 1.6 0 0 0 2.2 0c.8-.8 13.4-12.8 13.4-23.2C30.5 7.9 24 1.5 16 1.5z" fill="${fill}" stroke="#fff" stroke-width="2.5"/></svg><div style="position:absolute;left:0;right:0;top:0;height:${Math.round(w * 1.02)}px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 ${font}px/1 system-ui,sans-serif">${html}</div></div>`,
+    // z-index: Leaflet gives every svg in the map 200, which hid the content
+    html: `<div style="position:relative;width:${w}px;height:${h}px;${SHADOW}"><svg width="${w}" height="${h}" viewBox="0 0 32 42" style="position:absolute;inset:0;overflow:visible"><defs>${BRAND_GRADIENT}</defs><path d="M16 1.5C8 1.5 1.5 7.9 1.5 15.8c0 10.4 12.6 22.4 13.4 23.2a1.6 1.6 0 0 0 2.2 0c.8-.8 13.4-12.8 13.4-23.2C30.5 7.9 24 1.5 16 1.5z" fill="${fill}" stroke="#fff" stroke-width="2.5"/></svg><div style="position:absolute;z-index:201;left:0;right:0;top:0;height:${Math.round(w * 1.02)}px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 ${font}px/1 system-ui,sans-serif">${html}</div></div>`,
   });
 }
 
@@ -164,7 +165,11 @@ export default function OsmMap({
           key={m.id}
           position={m.position}
           icon={pinIcon(m)}
-          eventHandlers={m.onClick ? { click: m.onClick } : undefined}
+          eventHandlers={{
+            // Leaflet makes pins focusable buttons but gives them no name
+            add: (e) => m.title && (e.target as L.Marker).getElement()?.setAttribute("aria-label", m.title),
+            ...(m.onClick && { click: m.onClick }),
+          }}
         >
           {m.title && <Tooltip direction="top">{m.title}</Tooltip>}
         </Marker>

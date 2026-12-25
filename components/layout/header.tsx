@@ -71,6 +71,16 @@ export function Header() {
             >
               {t("destinations")}
             </Link>
+            <Link
+              href={`/${locale}/events`}
+              className={`text-sm font-medium transition-colors ${
+                isActive("/events")
+                  ? "text-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t("events")}
+            </Link>
             {/* <Link
               href={`/${locale}/submit`}
               className={`text-sm font-medium transition-colors ${
@@ -151,6 +161,17 @@ export function Header() {
                     }`}
                   >
                     {t("destinations")}
+                  </Link>
+                  <Link
+                    href={`/${locale}/events`}
+                    onClick={() => setOpen(false)}
+                    className={`text-lg font-medium transition-colors py-2 ${
+                      isActive("/events")
+                        ? "text-foreground font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {t("events")}
                   </Link>
                   {/* <Link
                     href={`/${locale}/submit`}

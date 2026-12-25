@@ -466,6 +466,44 @@ export type Database = {
           keywords?: string[]
         }
       }
+      events: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          description: string | null
+          translations: Record<string, Record<string, string>>
+          type: 'rally' | 'touring' | 'offroad' | 'competition' | 'show' | 'anniversary' | 'meetup'
+          starts_on: string | null
+          ends_on: string | null
+          date_status: 'tba' | 'announced' | 'confirmed'
+          location: string
+          province: string | null
+          country: string
+          region: string | null
+          latitude: number | null
+          longitude: number | null
+          organizer: string | null
+          official_url: string | null
+          source_name: string | null
+          source_url: string | null
+          image_url: string | null
+          image_credit: string | null
+          verified_at: string | null
+          status: 'draft' | 'published' | 'archived'
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['events']['Row']> &
+          Pick<Database['public']['Tables']['events']['Row'], 'slug' | 'title' | 'type' | 'location' | 'country'>
+        Update: Partial<Database['public']['Tables']['events']['Row']>
+      }
+      event_routes: {
+        Row: { event_id: string; route_id: string; sort_order: number }
+        Insert: { event_id: string; route_id: string; sort_order?: number }
+        Update: { sort_order?: number }
+      }
     }
     Views: {
       [_ in never]: never
