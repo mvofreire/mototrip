@@ -37,7 +37,7 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
       t('fallbackDescription', { title: event.title, place: placeLabel(event), date: event.dateLabel ?? t('noDate') }),
   )
   // Town and year, unless the title already names the town
-  const where = event.title.includes(event.location) ? '' : event.location
+  const where = event.title.includes(event.location.split(',')[0]) ? '' : event.location
   const extra = [where, event.year].filter(Boolean).join(' ')
   const title = extra ? `${event.title} · ${extra}` : event.title
   return {
